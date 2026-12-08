@@ -5,7 +5,7 @@ import type { Filter } from 'shared/types';
 
 type Props = {
   tasks: Task[];
-  removeTask: (_id: string) => void;
+  removeTask: (_id: number) => void;
   filter: Filter;
   setFilter: (_f: Filter) => void;
 };
