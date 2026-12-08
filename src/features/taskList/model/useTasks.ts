@@ -1,30 +1,27 @@
+import { useGetTasksQuery } from 'entities/task';
 import type { Task } from 'entities/task/model/types';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Filter } from 'shared/types';
-
-function generateTasks(k: number): Task[] {
-  const tasks: Task[] = [];
-
-  for (let i = 1; i <= k; i++) {
-    tasks.push({
-      id: `task-${i}`,
-      title: `Задача ${i}`,
-      completed: i % 2 === 0,
-    });
-  }
-
-  return tasks;
-}
 
 export function useTasks(): {
   tasks: Task[]; // отфильтрованные задачи
   filter: Filter; // текущий фильтр
   setFilter: (_f: Filter) => void; // смена фильтра
-  removeTask: (_id: string) => void; // удаление задачи по ID
+  removeTask: (_id: number) => void; // удаление задачи по ID
+  isLoading: boolean; //статус загрузки
 } {
-  const [tasks, setTasks] = useState<Task[]>(() => generateTasks(100));
+  const { data = [], isLoading } = useGetTasksQuery();
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
 
+  useEffect(() => {
+    //Добавлено условие чтобы избежать бесконечного цикла
+    if (tasks.length === 0 && data.length > 0) {
+      //eslint-disable-next-line react-hooks/set-state-in-effect -- Импорт снимка RTK в локальный слой
+      setTasks(data);
+    }
+    //eslint-disable-next-line react-hooks/exhaustive-deps -- исключаем tasks.length из условия проверки
+  }, [data]);
 
   const filteredTasks = useMemo(() => {
     switch (filter) {
@@ -37,7 +34,7 @@ export function useTasks(): {
     }
   }, [filter, tasks]);
 
-  const removeTask = useCallback((id: string) => {
+  const removeTask = useCallback((id: number) => {
     setTasks(tasks => {
       return tasks.filter(task => task.id !== id);
     });
@@ -48,5 +45,6 @@ export function useTasks(): {
     filter,
     setFilter,
     removeTask,
+    isLoading,
   };
 }
