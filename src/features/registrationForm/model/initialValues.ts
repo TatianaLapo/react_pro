@@ -5,5 +5,5 @@ export const initialsValues: RegistrationValues = {
   email: '',
   pass: '',
   verificationPass: '',
-  urls: [],
+  urls: [{ value: '' }],
 };
