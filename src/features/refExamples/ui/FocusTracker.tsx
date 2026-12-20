@@ -1,5 +1,5 @@
 import { Box, Button, Input, Typography } from '@mui/material';
-import { useRef, useState } from 'react';
+import { type FocusEvent, useRef, useState } from 'react';
 import type { FocusTrackerData } from '../model/types';
 
 export const FocusTracker = () => {
@@ -12,7 +12,7 @@ export const FocusTracker = () => {
     actualInputTarget: null,
   });
 
-  const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => {
+  const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     if (
       event.relatedTarget &&
       ref.current.actualInputTarget !== event.currentTarget //проверяем нажатие кнопки если фокус уже на 1 поле
