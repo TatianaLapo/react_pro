@@ -1,10 +1,21 @@
-import { TaskPage } from 'pages/home';
+import { createTheme, ThemeProvider } from '@mui/material';
+import { RefExamplesPage } from 'pages/refExamples';
+import { ToastContainer } from 'react-toastify';
+
+const lightTheme = createTheme({
+  palette: {
+    mode: 'light',
+  },
+});
 
 function App() {
   return (
-    <div>
-      <TaskPage />
-    </div>
+    <>
+      <ThemeProvider theme={lightTheme}>
+        <RefExamplesPage />
+        <ToastContainer />
+      </ThemeProvider>
+    </>
   );
 }
 
