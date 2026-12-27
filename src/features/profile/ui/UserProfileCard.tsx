@@ -33,7 +33,6 @@ export const UserProfileCard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  console.log(accessToken);
   const {
     data: user,
     isLoading,

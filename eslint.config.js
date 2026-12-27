@@ -88,7 +88,19 @@ export default [
             },
             {
               from: { element: { type: 'app' } },
-              allow: { to: { element: { types: ['shared'] } } },
+              allow: {
+                to: {
+                  element: {
+                    types: [
+                      'pages',
+                      'widgets',
+                      'features',
+                      'entities',
+                      'shared',
+                    ],
+                  },
+                },
+              },
             },
             {
               from: { element: { type: 'shared' } },

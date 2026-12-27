@@ -13,7 +13,7 @@ export const SignOut = () => {
     logout();
     dispatch(baseApi.util.resetApiState());
     navigate('/login', { replace: true });
-  }, [logout, navigate]);
+  }, [logout, navigate, dispatch]);
 
   return null;
 };
