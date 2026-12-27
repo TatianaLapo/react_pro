@@ -1,12 +1,17 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Box, Button, IconButton, TextField } from '@mui/material';
+import {
+  Box,
+  Button,
+  FormHelperText,
+  IconButton,
+  TextField,
+} from '@mui/material';
 import {
   Controller,
   useFieldArray,
   useFormContext,
   useFormState,
-  useWatch,
 } from 'react-hook-form';
 import type { RegistrationValues } from '../model';
 
@@ -24,7 +29,9 @@ export const Urls = () => {
     name: 'urls',
   });
 
-  const urls = useWatch({ name: 'urls', control });
+  const arrayErrorMessage = errors.urls?.root?.message;
+  const hasItemErrors =
+    Array.isArray(errors.urls) && errors.urls.some(item => !!item?.value);
 
   return (
     <>
@@ -50,24 +57,26 @@ export const Urls = () => {
             )}
           />
 
-          {!!index && (
-            <IconButton
-              onClick={() => {
-                urlRemove(index);
-                void trigger('urls');
-              }}
-              sx={{ ml: 2, mt: '12px' }}
-              color="error"
-              size="small"
-            >
-              <DeleteIcon />
-            </IconButton>
-          )}
+          <IconButton
+            onClick={() => {
+              urlRemove(index);
+              void trigger('urls');
+            }}
+            sx={{ ml: 2, mt: '12px' }}
+            color="error"
+            size="small"
+          >
+            <DeleteIcon />
+          </IconButton>
         </Box>
       ))}
-
+      {arrayErrorMessage && (
+        <FormHelperText error sx={{ mb: 2 }}>
+          {arrayErrorMessage}
+        </FormHelperText>
+      )}
       <Button
-        disabled={!!errors.urls || urls.some(url => !url.value.trim())}
+        disabled={hasItemErrors}
         onClick={() => urlAppend({ value: '' })}
         color="primary"
         sx={{ mb: 4 }}

@@ -14,8 +14,8 @@ export const FocusTracker = () => {
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
     if (
-      event.relatedTarget &&
-      ref.current.actualInputTarget !== event.currentTarget //проверяем нажатие кнопки если фокус уже на 1 поле
+      event.relatedTarget === input1Ref.current ||
+      event.relatedTarget === input2Ref.current
     ) {
       // Фокус действительно перешел с другого элемента
       ref.current!.clickCount += 1;

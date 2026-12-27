@@ -11,8 +11,11 @@ import { Email } from './Email';
 import { Pass } from './Pass';
 import { PassVerification } from './PassVerification';
 import { toast } from 'react-toastify';
-import { handler, parseErrorWithZod } from 'shared/lib';
 import { Urls } from './Urls';
+import { useRegisterMutation } from '../api/registrationApi';
+import { useAuthContext } from 'shared/model/authContext';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { parseMessageFromErrorWithZod } from 'shared/lib/common';
 
 export const RegistrationForm = () => {
   const form = useForm<RegistrationValues>({
@@ -22,6 +25,11 @@ export const RegistrationForm = () => {
   });
 
   const { handleSubmit, formState, reset } = form;
+  const [registerUser, { isLoading }] = useRegisterMutation();
+
+  const { login } = useAuthContext();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const resetHandler = () => {
     reset(initialsValues);
@@ -29,12 +37,29 @@ export const RegistrationForm = () => {
 
   const submitHandler = async (values: RegistrationValues) => {
     try {
-      console.log(values);
-      await handler(values);
-      toast.success('Форма успешно отправлена');
-      reset(initialsValues);
+      const response = await registerUser({
+        name: values.username,
+        email: values.email,
+        password: values.pass,
+      }).unwrap();
+
+      if ('user' in response) {
+        login({
+          refreshToken: '',
+          accessToken: response.accessToken,
+          userId: response.user.id,
+          name: response.user.email,
+        });
+
+        navigate(location?.state?.from || '/profile');
+      }
     } catch (error) {
-      toast.error(parseErrorWithZod(error).message);
+      toast.error(
+        parseMessageFromErrorWithZod(
+          error,
+          'Неизвестная ошибка при аунтефикации'
+        )
+      );
     }
   };
 
@@ -74,7 +99,7 @@ export const RegistrationForm = () => {
               Очистить форму
             </Button>
             <Button
-              loading={formState.isSubmitting}
+              loading={isLoading}
               disabled={!formState.isValid || formState.isSubmitting}
               variant="contained"
               type="submit"
