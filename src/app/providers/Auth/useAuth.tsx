@@ -1,0 +1,99 @@
+import { useCallback, useMemo, useState, type ComponentType } from 'react';
+import {
+  JWT_ACCESS_LS_KEY,
+  JWT_LS_KEY,
+  JWT_REFRESH_LS_KEY,
+  USER_INFO_LS_KEY,
+} from 'shared/config/constants';
+import {
+  clearLS,
+  loadFromLS,
+  saveToLocaleStorage,
+} from 'shared/lib/localStorage';
+import {
+  createEmptyAuthContextInfo,
+  type AuthContextModel,
+  type AuthInfo,
+  type AuthMethods,
+} from 'shared/model/auth';
+import { AuthContext } from 'shared/model/authContext';
+
+export const withAuthContext = (WrappedComponent: ComponentType) => {
+  const AuthProvider = () => {
+    const [authInfo, setAuthInfo] = useState<AuthInfo>(() => {
+      const accessTokenLS = loadFromLS<string>({
+        key: JWT_LS_KEY,
+        subTitle: JWT_ACCESS_LS_KEY,
+      });
+      const refreshTokenLS = loadFromLS<string>({
+        key: JWT_LS_KEY,
+        subTitle: JWT_REFRESH_LS_KEY,
+      });
+
+      const userInfoLS = loadFromLS<Pick<AuthInfo, 'userId' | 'name'>>({
+        key: USER_INFO_LS_KEY,
+      });
+
+      const emptyValue = createEmptyAuthContextInfo();
+
+      return {
+        accessToken: accessTokenLS || emptyValue.accessToken,
+        refreshToken: refreshTokenLS || emptyValue.refreshToken,
+        userId: userInfoLS?.userId || emptyValue.userId,
+        name: userInfoLS?.name || emptyValue.name,
+      };
+    });
+
+    const login: AuthMethods['login'] = useCallback(
+      authInfo => {
+        setAuthInfo(authInfo);
+
+        const { accessToken, refreshToken, ...user } = authInfo;
+
+        saveToLocaleStorage({
+          key: JWT_LS_KEY,
+          subTitle: JWT_ACCESS_LS_KEY,
+          state: accessToken,
+        });
+        saveToLocaleStorage({
+          key: JWT_LS_KEY,
+          subTitle: JWT_REFRESH_LS_KEY,
+          state: refreshToken,
+        });
+        saveToLocaleStorage({
+          key: USER_INFO_LS_KEY,
+          state: user,
+        });
+      },
+      [setAuthInfo]
+    );
+
+    const logout: AuthMethods['logout'] = useCallback(() => {
+      clearLS({ key: JWT_LS_KEY });
+      clearLS({ key: USER_INFO_LS_KEY });
+
+      setAuthInfo(createEmptyAuthContextInfo());
+    }, []);
+
+    const contextValue: AuthContextModel = useMemo(
+      () => ({
+        ...authInfo,
+        login,
+        logout,
+      }),
+      [authInfo, logout, login]
+    );
+
+    return (
+      <AuthContext value={contextValue}>
+        <WrappedComponent />
+      </AuthContext>
+    );
+  };
+
+  AuthProvider.displayName = `withAuthContext(${
+    WrappedComponent.displayName || WrappedComponent.name || 'Component'
+  })`;
+
+  return AuthProvider;
+};

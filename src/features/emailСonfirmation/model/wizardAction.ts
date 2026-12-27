@@ -19,6 +19,11 @@ export async function wizardAction(
     };
   }
 
+  //Сброс
+  if (intent === 'reset') {
+    return initialState;
+  }
+
   // ШАГ 1: Валидация email
   if (prevState.step === 1) {
     const rawEmail = String(formData.get('email') ?? '');
@@ -59,11 +64,6 @@ export async function wizardAction(
         success: false,
       };
     }
-  }
-
-  //Сброс
-  if (intent === 'reset') {
-    return initialState;
   }
 
   return prevState;

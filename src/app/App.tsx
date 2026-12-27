@@ -1,22 +1,23 @@
-import { createTheme, ThemeProvider } from '@mui/material';
-import { RefExamplesPage } from 'pages/refExamples';
-import { ToastContainer } from 'react-toastify';
+import { Outlet } from 'react-router-dom';
+import { Header } from 'widgets/Header/Header';
+import { withProviders } from './providers';
+import { Box, Container } from '@mui/material';
 
-const lightTheme = createTheme({
-  palette: {
-    mode: 'light',
-  },
-});
-
-function App() {
+export const App = withProviders(() => {
   return (
     <>
-      <ThemeProvider theme={lightTheme}>
-        <RefExamplesPage />
-        <ToastContainer />
-      </ThemeProvider>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+        }}
+      >
+        <Header />
+        <Container maxWidth="lg" sx={{ py: 8 }}>
+          <Outlet />
+        </Container>
+      </Box>
     </>
   );
-}
-
-export default App;
+});
